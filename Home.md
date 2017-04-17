@@ -414,11 +414,6 @@ curl -XGET 'localhost:9200/dict/_search?pretty' -H 'Content-Type: application/js
 ```
 
 
-# Ссылки
-1. [Пример полнотекстового поиска: cоздание индекса, добавление данных, поисковые запросы](https://github.com/bezdelnique/elasticsearch-dive-into/blob/master/dict_search.sh)
-2. [Обёртка над библиотекой Elasticsearch php api](Обёртка над библиотекой Elasticsearch php api
-)
-
 
 
 
