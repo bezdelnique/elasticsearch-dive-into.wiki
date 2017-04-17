@@ -31,7 +31,7 @@
 6. В ES можно хранить одни и те же данные проиндексированные разными способами. Тут можно играть со _score в полную силу. Это нам пригодится при создании предиктивного поиска.
 
 ## Моя версия ES
-`
+```json
 $ curl -XGET 'http://localhost:9200/?pretty'
 {
   "name" : "bezdelnique-node",
@@ -46,18 +46,18 @@ $ curl -XGET 'http://localhost:9200/?pretty'
   },
   "tagline" : "You Know, for Search"
 }
-`
+```
 
 ## GUI для ES
 Google ищет [jettro/elasticsearch-gui](https://github.com/jettro/elasticsearch-gui) в первую очередь, но гораздо(ГОРАЗДО!) лучше [mobz/elasticsearch-head](https://github.com/mobz/elasticsearch-head).
 
 Плагины для ES под Ubuntu ставятся так
-`
+```
 $ sudo -i
 $ cd /usr/local/share/
 $ bin/plugin install jettro/elasticsearch-gui
 $ bin/plugin list
-`
+```
 
 GUI доступен по адресу
 http://localhost:9200/_plugin/head/
@@ -84,7 +84,7 @@ http://localhost:9200/_plugin/head/
 2. Создание своего анализатора с именем default (применяется ко всем полям)
 
 
-`
+```json
 $ curl -XGET 'http://localhost:9200/dict_search/_settings?pretty'
 {
   "dict_search" : {
@@ -121,12 +121,12 @@ $ curl -XGET 'http://localhost:9200/dict_search/_settings?pretty'
     }
   }
 }
-`
+```
 
 ## Маппинг полей
 Маппинг не используется. ES сам бы создал такую структуру данных при добавлении первой записи.
 
-`
+```json
 $ curl -XGET "localhost:9200/dict_search/_mapping?pretty"
 {
   "dict_search" : {
@@ -150,8 +150,7 @@ $ curl -XGET "localhost:9200/dict_search/_mapping?pretty"
     }
   }
 }
-`
-
+```json
     
 ## Поисковый запрос по нескольким полям с подсветкой результата
 1. По-умолчанию ES выдаёт 10 строчек, просим его вернуть 100
@@ -160,7 +159,7 @@ $ curl -XGET "localhost:9200/dict_search/_mapping?pretty"
 4. Стоит прочитать: [Multi Match Query](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-multi-match-query.html)
 
 
-`
+```json
 curl -XGET 'localhost:9200/dict_search/_search?pretty' -H 'Content-Type: application/json' -d'
 {
     "size" : 100,
@@ -224,30 +223,26 @@ curl -XGET 'localhost:9200/dict_search/_search?pretty' -H 'Content-Type: applica
         "word" : [ "<em>абордаж</em>" ]
       }
     },
-`
+```
 
 
 ## Проверка в работе
 Последовательность запросов заполняющих базу данными и демонстрацией запросов
 
 
-
 ## Предиктивный поиск (Suggest \ predictive search)
 С поиска Google попал на статью [Quick and Dirty Autocomplete with Elasticsearch Completion Suggest](https://qbox.io/blog/quick-and-dirty-autocomplete-with-elasticsearch-completion-suggest). Это не то что нам нужно. Но это полезно почитать если есть необходимость поиска по тегам \ по свойствам.
 
-
 А вот статья из документации ES [Index-Time Search-as-You-Type](https://www.elastic.co/guide/en/elasticsearch/guide/current/_index_time_search_as_you_type.html) - это то что нужно!
 
-
 Описанный в статье метод индексации хорош для поиска "похожих" по написанию слов. Как следствие хорош для игнорирования опечаток. Чтобы сделать решение подходящее для продакшена я совместил полнотекстовый поиск и алгоритм edge_gram.
-
 
 ## Конфигурация индекса
 1. Добавлен анализатор autocomplite.
 2. Настройка фильтра autocomplete_filter. Методом тыка подобрано значение 3 для min_gram. Если задавать меньше результаты получаются уж очень вольными
 
 
-`
+```json
 curl -XGET 'http://localhost:9200/dict/_settings?pretty'
 {
   "dict" : {
@@ -294,19 +289,18 @@ curl -XGET 'http://localhost:9200/dict/_settings?pretty'
     }
   }
 }
-`
-
+```
 
 
 ## Маппинг полей
 Тут самое вкусное. Когда собрал этот маппинг - я начал любить ES.
 
-1. Поле word индексируется трёмя способами. [multi-fields](https://www.elastic.co/guide/en/elasticsearch/reference/current/multi-fields.html). Прелесть подхода в том, что при добавлении данных писать нужно в одно поле. Кроме того можно добавить таким образом поле в индекс и ES сам сделает работу по обновлению данных.
+1. Поле word индексируется тремя способами. [multi-fields](https://www.elastic.co/guide/en/elasticsearch/reference/current/multi-fields.html). Прелесть подхода в том, что при добавлении данных писать нужно в одно поле. Кроме того можно добавить таким образом поле в индекс и ES сам сделает работу по обновлению данных.
 1.1. word - анализатор autocomplite
 1.2. word.raw - без анализатора. Значение в индекс попадает "как есть". То как оно описано у меня - это замена type: keyword. Возможно у меня что-то с версией ES, но "прямо" сделать не вышло. [Keyword datatype](https://www.elastic.co/guide/en/elasticsearch/reference/master/keyword.html)
 1.3. word.fulltext - анализатор полнотекстового поиска. Без изменений от предыдущего примера.
 
-`
+```json
 $ curl -XGET 'http://localhost:9200/dict/_mapping?pretty'
 {
   "dict" : {
@@ -345,8 +339,7 @@ $ curl -XGET 'http://localhost:9200/dict/_mapping?pretty'
     }
   }
 }
-`
-
+```
 
 ## Поисковый запрос по нескольким полям с подсветкой результата
 1. По-умолчанию ES выдаёт 10 строчек, просим его вернуть 15
@@ -355,9 +348,7 @@ $ curl -XGET 'http://localhost:9200/dict/_mapping?pretty'
 3. Сортировка по _score, а затем по word.raw. Сортировка возможна только по полям с типом keyword. В случае если поле неподходящего типа возникает ошибка: [Fielddata is disabled on text fields by default.](https://www.elastic.co/guide/en/elasticsearch/reference/current/fielddata.html). Вообще с полями type: text у меня не вышло. Возможно дело в моей версии ES. При этом [в блоге разработчиков](https://www.elastic.co/blog/strings-are-dead-long-live-strings) пишут что за ними будущее и что тип string будет выпелен. 
 4. hightlight работает некорректно. Он подсвечивает слово целиком. Я бы хотел чтобы он подсвечивал вхождение по полю word(которое проиндексировано autocomplite).
 
-
-
-`
+```json
 curl -XGET 'localhost:9200/dict/_search?pretty' -H 'Content-Type: application/json' -d'
 {
     "size" : 15,
@@ -424,8 +415,7 @@ curl -XGET 'localhost:9200/dict/_search?pretty' -H 'Content-Type: application/js
       },
       "sort" : [ 6.1963563, "пирамида" ]
     },
-`
-
+```
 
 
 Читайте далее: Добавление данных в ElasticSearch, массовая вставка - bulk.
