@@ -436,7 +436,8 @@ curl -XPOST 'localhost:9200/twitter/_delete_by_query?pretty' -H 'Content-Type: a
 '
 ```
 
-[Для использования нужно поставить плагин](https://www.elastic.co/guide/en/elasticsearch/plugins/2.0/plugins-delete-by-query.html). [Обсуждение вопроса на Stack Overflow](http://stackoverflow.com/questions/23917327/delete-all-documents-from-index-type-without-deleting-type
+1. Для использования этого типа запросов [нужно поставить плагин](https://www.elastic.co/guide/en/elasticsearch/plugins/2.0/plugins-delete-by-query.html). 
+2. Обсуждение вопроса [на Stack Overflow](http://stackoverflow.com/questions/23917327/delete-all-documents-from-index-type-without-deleting-type
 ).
 
 
