@@ -221,7 +221,8 @@ curl -XGET 'localhost:9200/dict_search/_search?pretty' -H 'Content-Type: applica
 
 
 ## Проверка в работе
-Последовательность запросов заполняющих базу данными и демонстрацией запросов
+Создание индекса, добавление данных, поисковые запросы
+https://github.com/bezdelnique/elasticsearch-dive-into/blob/master/dict_search.sh
 
 
 ## Предиктивный поиск (Predictive \ Suggest search)
