@@ -149,10 +149,9 @@ $ curl -XGET "localhost:9200/dict_search/_mapping?pretty"
     
 ## Поисковый запрос по нескольким полям с подсветкой результата
 1. По-умолчанию ES выдаёт 10 строчек, просим его вернуть 100
-2. Ищем по-двум полям, при этом для поля word ставим повышенный приоритет. Это повысит значение _score и строчки у которых понятие (поле word) содержит искомую фразу будут выше в выдаче чем те у которых искомая фраза встречается лишь в определении (description). Не получается в документации ES найти откуда я это взял. :)
+2. Ищем по-двум полям, при этом для поля word ставим повышенный приоритет. Это повысит значение _score для строчек у которых поле word содержит искомую фразу. _Не могу найти страницу в документации ES найти откуда я это взял такой формат для задания boost: word^1._ 
 3. best_fields - устредняет значение _score каждого результата. (score_field1 + score_field2) / 2. Мне показалось что так выдача получается более релеватной. [Статья про best_fields](https://www.elastic.co/guide/en/elasticsearch/guide/current/_best_fields.html)
-4. Стоит прочитать: [Multi Match Query](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-multi-match-query.html)
-
+4. Стоит прочитать статью: [Multi Match Query](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-multi-match-query.html)
 
 ```json
 curl -XGET 'localhost:9200/dict_search/_search?pretty' -H 'Content-Type: application/json' -d'
@@ -225,16 +224,17 @@ curl -XGET 'localhost:9200/dict_search/_search?pretty' -H 'Content-Type: applica
 Последовательность запросов заполняющих базу данными и демонстрацией запросов
 
 
-## Предиктивный поиск (Suggest \ predictive search)
-С поиска Google попал на статью [Quick and Dirty Autocomplete with Elasticsearch Completion Suggest](https://qbox.io/blog/quick-and-dirty-autocomplete-with-elasticsearch-completion-suggest). Это не то что нам нужно. Но это полезно почитать если есть необходимость поиска по тегам \ по свойствам.
+## Предиктивный поиск (Predictive \ Suggest search)
+С поиска Google попал на статью [Quick and Dirty Autocomplete with Elasticsearch Completion Suggest](https://qbox.io/blog/quick-and-dirty-autocomplete-with-elasticsearch-completion-suggest). Это не то что нам нужно. Но это полезно почитать если есть необходимость поиска по тегам \ свойствам.
 
 А вот статья из документации ES [Index-Time Search-as-You-Type](https://www.elastic.co/guide/en/elasticsearch/guide/current/_index_time_search_as_you_type.html) - это то что нужно!
 
-Описанный в статье метод индексации хорош для поиска "похожих" по написанию слов. Как следствие хорош для игнорирования опечаток. Чтобы сделать решение подходящее для продакшена я совместил полнотекстовый поиск и алгоритм edge_gram.
+Описанный в статье метод индексации хорош для поиска похожих по написанию слов. Как следствие хорош для игнорирования опечаток. Чтобы сделать решение подходящее для продакшена я совместил полнотекстовый поиск и алгоритм edge_gram.
 
-## Конфигурация индекса
-1. Добавлен анализатор autocomplite.
-2. Настройка фильтра autocomplete_filter. Методом тыка подобрано значение 3 для min_gram. Если задавать меньше результаты получаются уж очень вольными
+## Конфигурация индекса 
+0. За основу взята конфигурация полнотекстового поиска описанная выше;
+1. Добавлен анализатор autocomplite;
+2. Настройка фильтра autocomplete_filter. Методом тыка подобрано значение 3 для min_gram. Если задавать меньше результаты получаются уж очень вольными.
 
 
 ```json
@@ -291,9 +291,9 @@ curl -XGET 'http://localhost:9200/dict/_settings?pretty'
 Тут самое вкусное. Когда собрал этот маппинг - я начал любить ES.
 
 1. Поле word индексируется тремя способами. [multi-fields](https://www.elastic.co/guide/en/elasticsearch/reference/current/multi-fields.html). Прелесть подхода в том, что при добавлении данных писать нужно в одно поле. Кроме того можно добавить таким образом поле в индекс и ES сам сделает работу по обновлению данных.
-1.1. word - анализатор autocomplite
-1.2. word.raw - без анализатора. Значение в индекс попадает "как есть". То как оно описано у меня - это замена type: keyword. Возможно у меня что-то с версией ES, но "прямо" сделать не вышло. [Keyword datatype](https://www.elastic.co/guide/en/elasticsearch/reference/master/keyword.html)
-1.3. word.fulltext - анализатор полнотекстового поиска. Без изменений от предыдущего примера.
+    1. _word_ - анализатор autocomplite
+    2. _word.raw_ - без анализатора. Значение в индекс попадает "как есть". То как оно описано у меня - это замена type: keyword. Возможно у меня что-то с версией ES, но "прямо" сделать не вышло. [Keyword datatype](https://www.elastic.co/guide/en/elasticsearch/reference/master/keyword.html)
+    3. _word.fulltext_ - анализатор полнотекстового поиска. Без изменений от предыдущего примера.
 
 ```json
 $ curl -XGET 'http://localhost:9200/dict/_mapping?pretty'
@@ -339,9 +339,9 @@ $ curl -XGET 'http://localhost:9200/dict/_mapping?pretty'
 ## Поисковый запрос по нескольким полям с подсветкой результата
 1. По-умолчанию ES выдаёт 10 строчек, просим его вернуть 15
 2. Ищем по всем вариантам поля word
-2.1. На этапе индесации задан boost для полей word.raw и word.fulltext. [Насколько я понимаю этот подход устарел](https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-boost.html) и нужно использовать [преотеризацию на этапе выполнения запроса](https://www.elastic.co/guide/en/elasticsearch/guide/current/query-time-boosting.html). То как это сделано для word.raw также работает.
-3. Сортировка по _score, а затем по word.raw. Сортировка возможна только по полям с типом keyword. В случае если поле неподходящего типа возникает ошибка: [Fielddata is disabled on text fields by default.](https://www.elastic.co/guide/en/elasticsearch/reference/current/fielddata.html). Вообще с полями type: text у меня не вышло. Возможно дело в моей версии ES. При этом [в блоге разработчиков](https://www.elastic.co/blog/strings-are-dead-long-live-strings) пишут что за ними будущее и что тип string будет выпелен. 
-4. hightlight работает некорректно. Он подсвечивает слово целиком. Я бы хотел чтобы он подсвечивал вхождение по полю word(которое проиндексировано autocomplite).
+    1. На этапе индесации задан boost для полей word.raw и word.fulltext. [Насколько я понимаю этот подход устарел](https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-boost.html) и нужно использовать [преотеризацию на этапе выполнения запроса](https://www.elastic.co/guide/en/elasticsearch/guide/current/query-time-boosting.html). То как это сделано для word.raw также работает.
+3. Сортировка по _score, а затем по word.raw. Сортировка возможна только по полям с типом keyword. В случае если поле неподходящего типа возникает ошибка: [Fielddata is disabled on text fields by default.](https://www.elastic.co/guide/en/elasticsearch/reference/current/fielddata.html). Вообще с полями _type: text_ у меня не вышло. Возможно дело в моей версии ES. При этом [в блоге разработчиков](https://www.elastic.co/blog/strings-are-dead-long-live-strings) пишут что за ними будущее и что тип _string_ будет выпелен. 
+4. hightlight в текущей реализации работает некорректно. Он подсвечивает слово целиком. Я бы хотел чтобы он подсвечивал вхождение по полю word(которое проиндексировано autocomplite).
 
 ```json
 curl -XGET 'localhost:9200/dict/_search?pretty' -H 'Content-Type: application/json' -d'
