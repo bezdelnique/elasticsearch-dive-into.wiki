@@ -229,7 +229,7 @@ curl -XGET 'localhost:9200/dict_search/_search?pretty' -H 'Content-Type: applica
 ```
 
 
-## Проверка в работе
+## Полнотекстовый поиск в работе
 Создание индекса, добавление данных, поисковые запросы
 https://github.com/bezdelnique/elasticsearch-dive-into/blob/master/dict_search.sh
 
@@ -421,6 +421,11 @@ curl -XGET 'localhost:9200/dict/_search?pretty' -H 'Content-Type: application/js
       "sort" : [ 6.1963563, "пирамида" ]
     },
 ```
+
+## Предиктивный поиск в работе
+Создание индекса, добавление данных, поисковые запросы
+https://github.com/bezdelnique/elasticsearch-dive-into/blob/master/dict_suggest.sh
+
 
 # delete_by_query
 [В документации встречается тип запроса delete_by_query](https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-delete-by-query.html)
